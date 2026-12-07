@@ -89,8 +89,10 @@ pipeline {
                             curl -fsS http://localhost:5001
 
                             docker run --rm --network host \
-                              ghcr.io/zaproxy/zaproxy:stable \
-                              zap-baseline.py -t http://localhost:5001
+                             -v "$PWD/zap-rules.conf:/zap/wrk/zap-rules.conf:ro" \
+			     ghcr.io/zaproxy/zaproxy:stable \
+			     zap-baseline.py -t http://localhost:5001 \
+		             -c zap-rules.conf
                         ''',
                         returnStatus: true
                     )
