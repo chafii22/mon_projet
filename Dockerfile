@@ -4,6 +4,6 @@ WORKDIR /app
 
 COPY . /app
 
-RUN pip install flask
+RUN pip install --no-cache-dir flask gunicorn
 
-CMD ["python", "src/app.py"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "src.app:app"]

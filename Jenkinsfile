@@ -112,7 +112,7 @@ pipeline {
                     docker run -d \
                       --name tp6-app \
                       --restart unless-stopped \
-                      -p 5000:5000 \
+                      -p 127.0.0.1:5000:5000 \
                       mon_app:latest
 
                     sleep 5
