@@ -6,6 +6,10 @@ pipeline {
         disableConcurrentBuilds()
     }
 
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
     stages {
 
         stage('Clonage') {
@@ -75,16 +79,18 @@ pipeline {
                 script {
                     int result = sh(
                         script: '''
-                            venv/bin/python src/app.py &
-                            APP_PID=$!
-                            trap 'kill "$APP_PID" 2>/dev/null || true' EXIT
+                            docker run -d --name tp6-test \
+                              -p 127.0.0.1:5001:5000 \
+                              mon_app:latest
+
+                            trap 'docker rm -f tp6-test >/dev/null 2>&1 || true' EXIT
 
                             sleep 5
-                            curl -fsS http://localhost:5000
+                            curl -fsS http://localhost:5001
 
                             docker run --rm --network host \
                               ghcr.io/zaproxy/zaproxy:stable \
-                              zap-baseline.py -t http://localhost:5000
+                              zap-baseline.py -t http://localhost:5001
                         ''',
                         returnStatus: true
                     )
@@ -95,6 +101,25 @@ pipeline {
                         error('ZAP scan failed')
                     }
                 }
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh '''
+                    docker rm -f tp6-app 2>/dev/null || true
+
+                    docker run -d \
+                      --name tp6-app \
+                      --restart unless-stopped \
+                      -p 5000:5000 \
+                      mon_app:latest
+
+                    sleep 5
+                    curl -fsS http://localhost:5000
+
+                    docker ps --filter name=tp6-app
+                '''
             }
         }
 
