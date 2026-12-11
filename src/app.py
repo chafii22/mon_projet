@@ -5,7 +5,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return "Hello DevSecOps - version2"
+    return "Hello DevSecOps - version3 - test test"
 
 
 @app.after_request
